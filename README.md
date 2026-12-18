@@ -24,4 +24,8 @@ A simple Flutter task management application for organizing daily activities.
 4. Run `flutter run`.
 
 ## AI Usage
-AI assistance was used to help explain Flutter concepts, structure the application, and implement and troubleshoot UI interactions. The code was reviewed and adjusted during development.
+I used AI during this project to help me write some parts of the code, understand different Flutter features, and learn how to implement them in my application. I also used it to fix some issues and guide me through uploading my project to GitHub since I developed the app using an online Flutter website.
+
+I took time to go through the code and understand how the different parts work. I didn't just copy and paste everything without understanding it. I can explain the main parts of my code and how the features of my application work.
+
+I mainly used AI as a learning assistant throughout the development process.
