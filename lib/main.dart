@@ -4,7 +4,6 @@ void main() {
   runApp(const TodoApp());
 }
 
-// TODO MODEL
 class Todo {
   String id;
   String title;
@@ -21,7 +20,6 @@ class Todo {
   });
 }
 
-// MAIN APPLICATION
 class TodoApp extends StatefulWidget {
   const TodoApp({super.key});
 
@@ -127,14 +125,18 @@ class _TodoAppState extends State<TodoApp> {
             }
           }
 
+          if (selectedTodo == null) {
+            return MaterialPageRoute(
+              builder: (_) => const TodoNotFoundScreen(),
+            );
+          }
+
           return MaterialPageRoute(
-            builder: (_) => selectedTodo == null
-                ? const TodoNotFoundScreen()
-                : TodoDetailScreen(
-                    todo: selectedTodo,
-                    onSave: saveTodo,
-                    onDelete: deleteTodo,
-                  ),
+            builder: (_) => TodoDetailScreen(
+              todo: selectedTodo,
+              onSave: saveTodo,
+              onDelete: deleteTodo,
+            ),
           );
         }
 
@@ -144,7 +146,6 @@ class _TodoAppState extends State<TodoApp> {
   }
 }
 
-// TODO LIST SCREEN
 class HomeScreen extends StatefulWidget {
   final List<Todo> todos;
   final Function(Todo) onSave;
@@ -175,8 +176,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void deleteTask(Todo todo) {
-    final index = widget.todos.indexOf(todo);
-
     widget.onDelete(todo.id);
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -192,6 +191,50 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Future<void> searchTodo() async {
+    final controller = TextEditingController();
+
+    final id = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Search Todo by ID'),
+
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              hintText: 'Enter Todo ID',
+              border: OutlineInputBorder(),
+            ),
+          ),
+
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Cancel'),
+            ),
+
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, controller.text.trim());
+              },
+              child: const Text('Search'),
+            ),
+          ],
+        );
+      },
+    );
+
+    controller.dispose();
+
+    if (!mounted || id == null || id.isEmpty) return;
+
+    Navigator.pushNamed(context, '/todo/$id');
+  }
+
   @override
   Widget build(BuildContext context) {
     final completedCount = widget.todos
@@ -204,7 +247,14 @@ class _HomeScreenState extends State<HomeScreen> {
           'Tasks',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+
         actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: 'Search Todo ID',
+            onPressed: searchTodo,
+          ),
+
           IconButton(
             onPressed: widget.onThemeChanged,
             icon: Icon(widget.isDarkMode ? Icons.light_mode : Icons.dark_mode),
@@ -216,8 +266,10 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.all(20),
+
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+
               children: [
                 Text(
                   '$completedCount of ${widget.todos.length} tasks completed',
@@ -244,6 +296,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ? Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
+
                       children: [
                         const Icon(
                           Icons.task_alt,
@@ -279,7 +332,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
+
                     itemCount: widget.todos.length,
+
                     itemBuilder: (context, index) {
                       final todo = widget.todos[index];
 
@@ -293,6 +348,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                           leading: Checkbox(
                             value: todo.isCompleted,
+
                             onChanged: (_) {
                               widget.onToggle(todo.id);
                               setState(() {});
@@ -301,11 +357,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
                           title: Text(
                             todo.title,
+
                             style: TextStyle(
                               fontSize: 16,
+
                               decoration: todo.isCompleted
                                   ? TextDecoration.lineThrough
                                   : TextDecoration.none,
+
                               color: todo.isCompleted ? Colors.grey : null,
                             ),
                           ),
@@ -322,6 +381,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               Icons.delete_outline,
                               color: Colors.red,
                             ),
+
                             onPressed: () {
                               deleteTask(todo);
                             },
@@ -357,6 +417,7 @@ class _HomeScreenState extends State<HomeScreen> {
             color: isAddButtonHovered
                 ? Colors.grey.shade800
                 : const Color(0xFF123B70),
+
             borderRadius: BorderRadius.circular(30),
           ),
 
@@ -379,7 +440,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-// TODO DETAIL SCREEN
 class TodoDetailScreen extends StatefulWidget {
   final Todo? todo;
   final Function(Todo) onSave;
@@ -498,9 +558,11 @@ class _TodoDetailScreenState extends State<TodoDetailScreen> {
 
               decoration: InputDecoration(
                 hintText: 'Enter your todo title...',
+
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
+
                 prefixIcon: const Icon(Icons.edit),
               ),
             ),
@@ -520,9 +582,11 @@ class _TodoDetailScreenState extends State<TodoDetailScreen> {
 
               decoration: InputDecoration(
                 hintText: 'Write additional details...',
+
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
+
                 alignLabelWithHint: true,
               ),
             ),
@@ -538,6 +602,7 @@ class _TodoDetailScreenState extends State<TodoDetailScreen> {
 
             OutlinedButton.icon(
               onPressed: pickDate,
+
               icon: const Icon(Icons.calendar_today),
 
               label: Text(
@@ -554,6 +619,7 @@ class _TodoDetailScreenState extends State<TodoDetailScreen> {
                     selectedDate = null;
                   });
                 },
+
                 icon: const Icon(Icons.close),
                 label: const Text('Remove due date'),
               ),
@@ -571,8 +637,11 @@ class _TodoDetailScreenState extends State<TodoDetailScreen> {
             if (isEditing)
               OutlinedButton.icon(
                 onPressed: deleteTask,
+
                 icon: const Icon(Icons.delete_outline),
+
                 label: const Text('Delete Todo'),
+
                 style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
               ),
 
@@ -580,6 +649,7 @@ class _TodoDetailScreenState extends State<TodoDetailScreen> {
               onPressed: () {
                 Navigator.pop(context);
               },
+
               child: const Text('Cancel'),
             ),
           ],
@@ -589,7 +659,6 @@ class _TodoDetailScreenState extends State<TodoDetailScreen> {
   }
 }
 
-// TODO NOT FOUND SCREEN
 class TodoNotFoundScreen extends StatelessWidget {
   const TodoNotFoundScreen({super.key});
 
@@ -609,6 +678,7 @@ class TodoNotFoundScreen extends StatelessWidget {
 
             const Text(
               'Todo not found',
+
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
 
@@ -618,6 +688,7 @@ class TodoNotFoundScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.pop(context);
               },
+
               child: const Text('Go Back'),
             ),
           ],
